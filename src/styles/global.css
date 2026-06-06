@@ -1,0 +1,11 @@
+@import 'tailwindcss';
+@import '@mintlify/components/styles.css' layer(components);
+
+/* Override dark mode custom variant before components load */
+@custom-variant dark (&:not(*));
+/* Force light mode... TODO: support dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light !important;
+  }
+}
