@@ -1,0 +1,34 @@
+{
+  "name": "mintlify-astro-starter",
+  "type": "module",
+  "version": "0.0.1",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro"
+  },
+  "dependencies": {
+    "@astrojs/mdx": "^4.3.1",
+    "@astrojs/react": "^4.4.2",
+    "@mdx-js/mdx": "^3.1.0",
+    "@mintlify/common": "^1.0.694",
+    "@mintlify/components": "^1.0.1",
+    "@mintlify/validation": "^0.1.574",
+    "astro": "^5.16.12",
+    "estree-walker": "^3.0.3",
+    "mdast-util-mdx-jsx": "^3.2.0",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "remark": "^15.0.1",
+    "remark-frontmatter": "^5.0.0",
+    "remark-mdx": "^3.1.1",
+    "remark-stringify": "^11.0.0",
+    "unist-util-visit": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.9",
+    "@types/react-dom": "^19.2.3"
+  }
+}
