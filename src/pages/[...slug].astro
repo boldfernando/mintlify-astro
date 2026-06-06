@@ -1,0 +1,124 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer';
+import { components } from '@mintlify/astro/components';
+import docsConfig from '../../docs/docs.json';
+import Sidebar, { MobileSidebar } from '../components/Sidebar';
+import { getFaviconsFromDocsConfig } from '../lib/favicon';
+import {
+  decorateNavigation,
+  unwrapNav,
+  findGroupForPath,
+  getTabsFromNav,
+  getFooterPages,
+} from '../lib/navigation';
+import { getAnchorsFromConfig } from '../lib/anchors';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+
+  return docs.map((doc) => {
+    const slug = doc.id === 'index' ? undefined : doc.id;
+    return {
+      params: { slug },
+      props: { doc, allDocs: docs },
+    };
+  });
+}
+
+const { doc, allDocs } = Astro.props;
+const { Content } = await render(doc);
+const favicons = getFaviconsFromDocsConfig(docsConfig);
+
+const titleMap = Object.fromEntries(
+  allDocs.map((doc) => [doc.id, doc.data.title || doc.id]),
+);
+
+const decoratedNav = decorateNavigation(docsConfig.navigation, titleMap);
+
+const currentPath = doc.id === 'index' ? '/' : `/${doc.id}`;
+const sidebarEntries = unwrapNav(decoratedNav, currentPath);
+const groupName = findGroupForPath(sidebarEntries, currentPath);
+const tabs = getTabsFromNav(decoratedNav, currentPath);
+const { prev, next } = getFooterPages(sidebarEntries, currentPath);
+const anchors = getAnchorsFromConfig(docsConfig);
+---
+
+<Layout
+  title={doc.data.title || doc.id}
+  description={doc.data.description}
+  favicons={favicons}
+>
+  <div style={`--primary: ${docsConfig.colors?.primary}`}>
+    <Header
+      logo={docsConfig.logo?.light}
+      name={docsConfig.name}
+      tabs={tabs}
+      primaryColor={docsConfig.colors?.primary}
+      pageTitle={doc.data.title || doc.id}
+      groupName={groupName}
+    />
+
+    <MobileSidebar
+      navigation={decoratedNav}
+      currentPath={currentPath}
+      logo={docsConfig.logo?.light}
+      siteName={docsConfig.name}
+      tabs={tabs || []}
+      anchors={anchors}
+      primaryColor={docsConfig.colors?.primary}
+      client:load
+    />
+
+    <div class="w-full pt-30 lg:pt-0">
+      <div
+        class="flex min-h-[calc(100vh-4rem)] max-w-8xl mx-auto px-4 sm:px-6 lg:px-12"
+      >
+        <div transition:animate="none">
+          <Sidebar
+            navigation={decoratedNav}
+            currentPath={currentPath}
+            anchors={anchors}
+            primaryColor={docsConfig.colors?.primary}
+            client:load
+          />
+        </div>
+
+        <main class="flex-1 min-w-0 py-10 px-8 lg:px-12">
+          <article class="max-w-3xl">
+            <header class="mb-8 pb-6">
+              {
+                groupName && (
+                  <p
+                    class="text-sm font-semibold mb-2"
+                    style={`color: ${docsConfig.colors?.primary ?? '#16A34A'}`}
+                  >
+                    {groupName}
+                  </p>
+                )
+              }
+              <h1
+                class="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 mb-3"
+              >
+                {doc.data.title || doc.id}
+              </h1>
+              {
+                doc.data.description && (
+                  <p class="text-lg leading-relaxed max-w-2xl">
+                    {doc.data.description}
+                  </p>
+                )
+              }
+            </header>
+            <div class="mdx-content prose">
+              <Content components={components} />
+              <Footer prev={prev} next={next} />
+            </div>
+          </article>
+        </main>
+      </div>
+    </div>
+  </div>
+</Layout>
