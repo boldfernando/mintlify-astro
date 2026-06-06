@@ -1,0 +1,15 @@
+@import "tailwindcss";
+
+/* Override dark mode custom variant before components load */
+@custom-variant dark (&:not(*));
+
+@import "@mintlify/components/styles.css" layer(components);
+
+@plugin "@tailwindcss/typography";
+
+/* Force light mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: light !important;
+  }
+}
